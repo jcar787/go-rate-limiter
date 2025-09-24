@@ -34,10 +34,7 @@ func AllowHandler(defaultLimiter limiter.Limiter) http.HandlerFunc {
 			return
 		}
 		
-		algo := getParam(r, "algo")
-		if algo == "" {
-			algo = "fixed"
-		}
+		algo := defaultLimiter.Name()
 		
 		limitStr := getParam(r, "limit")
 		windowStr := getParam(r, "Window")

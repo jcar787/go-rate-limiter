@@ -33,7 +33,7 @@ func TestAllowHandler_FixedWindow(t *testing.T) {
 	
 	//hit /api/allow 3 times -> should be allowed
 	for i := 1; i < 4; i++ {
-		res, err := client.Get(ts.URL + "/api/allow?user=alice&algo=fixed")
+		res, err := client.Get(ts.URL + "/api/allow?user=alice")
 		if err != nil {
 			t.Fatalf("request failed: %v", err)
 		}

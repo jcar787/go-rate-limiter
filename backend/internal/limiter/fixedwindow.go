@@ -29,6 +29,10 @@ func NewFixedWindowLimiter(limit int, window time.Duration) *FixedWindowLimiter 
 	}
 }
 
+func (l *FixedWindowLimiter) Name() string {
+	return "fixed"
+}
+
 // Allow checks if a request is permitted for the given key
 func (l *FixedWindowLimiter) Allow(ctx context.Context, key string) (Result, error) {
 	now := time.Now()

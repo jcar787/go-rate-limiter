@@ -1,0 +1,23 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7.2
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+
+  backend:
+    build: ./backend
+    container_name: ratelimiter
+    environment:
+      - REDIS_ADDR=redis:6379
+      - REDIS_DB=0
+      - ALGO=sliding
+      - LIMIT=5
+      - WINDOW=10s
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis

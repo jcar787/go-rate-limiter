@@ -33,3 +33,19 @@ func TestFixedWindowLimiter(t *testing.T) {
 		t.Errorf("expected allowed=true, count 1, got allowed=%v, count%d", res.Allowed, res.Count)
 	}
 }
+
+func TestFixedWindow_MultipleUsers(t *testing.T) {
+	l := NewFixedWindowLimiter(2, time.Second)
+	ctx := context.Background()
+	
+	resA, _ := l.Allow(ctx, "alice")
+	resB, _ := l.Allow(ctx, "bob")
+	
+	if !resA.Allowed || !resB.Allowed {
+		t.Errorf("expected both alice and bob allowed on first request")
+	}
+	
+	if resA.Count != 1 || resB.Count != 1 {
+		t.Errorf("expected both counts = 1, got alice=%d, bob%d", resA.Count, resB.Count)
+	}
+}

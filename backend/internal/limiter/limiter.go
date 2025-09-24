@@ -21,4 +21,5 @@ type Limiter interface {
 	// e.g. Redis unavailable in a distributed implementation)
 	
 	Allow(ctx context.Context, key string) (Result, error)
+	Name() string
 }
