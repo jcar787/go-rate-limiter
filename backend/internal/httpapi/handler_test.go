@@ -70,3 +70,58 @@ func TestAllowHandler_FixedWindow(t *testing.T) {
 		t.Errorf("expected 4th request to be blocked, got allowed")
 	}
 }
+
+func newTokenBucketRouter(capacity int, refillRate float64) *httptest.Server {
+	l := limiter.NewTokenBucketLimiter(capacity, refillRate)
+	return httptest.NewServer(NewRouter(l))
+}
+
+func TestAllowHandler_TokenBucket(t *testing.T) {
+	ts := newTokenBucketRouter(3, 2)
+	defer ts.Close()
+	
+	client := ts.Client()
+	
+	for i := 1; i <= 3; i++ {
+		resp, err := client.Get(ts.URL + "/api/allow?user=carol")
+		if err != nil {
+			t.Fatalf("request %d failed: %v", i, err)
+		}
+		defer resp.Body.Close()
+		
+		var ar allowedResp
+		if err := json.NewDecoder(resp.Body).Decode(&ar); err != nil {
+			t.Fatalf("decode %d failed: %v", i, err)
+		}
+		
+		fmt.Printf("%#v\n\n", ar)
+		
+		if !ar.Allowed {
+			t.Errorf("expected request %d allowed, got blocked", i)
+		}
+	}
+	
+	// 4th request blocked
+	resp, _ := client.Get(ts.URL + "/api/allow?user=carol")
+	defer resp.Body.Close()
+	
+	var ar allowedResp
+	_ = json.NewDecoder(resp.Body).Decode(&ar)
+	
+	fmt.Printf("%#v\n\n", ar)
+	if ar.Allowed {
+		t.Errorf("expected 4th request blocked immediately")
+	}
+	
+	// wait 0.6s -> should refill 1 token
+	time.Sleep(600 * time.Millisecond)
+	resp, _ = client.Get(ts.URL + "/api/allow?user=carol")
+	defer resp.Body.Close()
+	_ = json.NewDecoder(resp.Body).Decode(&ar)
+	
+	fmt.Printf("%#v\n\n", ar)
+	
+	if !ar.Allowed {
+		t.Errorf("expected request allowed after refill")
+	}
+}
