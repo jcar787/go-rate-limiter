@@ -1,7 +1,7 @@
 package main
 
 import (
-	redisstore "github.com/jcar787/rate-limiter/internal/storage/redis"
+	"github.com/jcar787/rate-limiter/internal/storage/redisstore"
 	"log"
 	"net/http"
 	"os"
@@ -29,12 +29,24 @@ func main() {
 		}
 	}
 	
+	// Token Bucket config (defaults)
+	capacity := limit
+	refillRate := 1.0 // tokens per second
+	if r := os.Getenv("REFILL_RATE"); r != "" {
+		if val, err := strconv.ParseFloat(r, 64); err == nil {
+			refillRate = val
+		}
+	}
+	
 	// choose limiter
 	var l limiter.Limiter
-	if algo == "sliding" {
+	switch algo {
+	case "sliding":
 		client := redisstore.NewClient()
 		l = limiter.NewSlidingWindowLimiter(client, limit, window)
-	} else {
+	case "tokenbucket":
+		l = limiter.NewTokenBucketLimiter(capacity, refillRate)
+	default:
 		l = limiter.NewFixedWindowLimiter(limit, window)
 	}
 	
