@@ -6,6 +6,7 @@ import (
 	
 	"github.com/jcar787/rate-limiter/internal/limiter"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/rs/cors"
 )
 
 // NewRouter builds and returns the HTTP router
@@ -24,5 +25,12 @@ func NewRouter(defaultLimiter limiter.Limiter) http.Handler {
 	// Metrics
 	mux.Handle("/metrics", promhttp.Handler())
 	
-	return mux
+	c := cors.New(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:5173"},
+		AllowedMethods:   []string{"GET", "POST", "OPTIONS"},
+		AllowedHeaders:   []string{"*"},
+		AllowCredentials: true,
+	})
+	
+	return c.Handler(mux)
 }

@@ -70,7 +70,6 @@ func AllowHandler(defaultLimiter limiter.Limiter) http.HandlerFunc {
 		}
 		
 		if res.Allowed {
-			println("entered here")
 			observability.RequestsAllowed.WithLabelValues(l.Name(), user).Inc()
 		} else {
 			observability.RequestsBlocked.WithLabelValues(l.Name(), user).Inc()
