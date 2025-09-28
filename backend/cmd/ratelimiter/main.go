@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/jcar787/rate-limiter/internal/observability"
 	"github.com/jcar787/rate-limiter/internal/storage/redisstore"
 	"log"
 	"net/http"
@@ -49,6 +50,9 @@ func main() {
 	default:
 		l = limiter.NewFixedWindowLimiter(limit, window)
 	}
+	
+	// register metrics
+	observability.Register()
 	
 	// build router and start server
 	router := httpapi.NewRouter(l)

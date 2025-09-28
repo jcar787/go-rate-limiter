@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"github.com/jcar787/rate-limiter/internal/observability"
 	"net/http"
 	"strconv"
 	"time"
@@ -66,6 +67,13 @@ func AllowHandler(defaultLimiter limiter.Limiter) http.HandlerFunc {
 		if err != nil {
 			http.Error(w, "internal error"+err.Error(), http.StatusInternalServerError)
 			return
+		}
+		
+		if res.Allowed {
+			println("entered here")
+			observability.RequestsAllowed.WithLabelValues(l.Name(), user).Inc()
+		} else {
+			observability.RequestsBlocked.WithLabelValues(l.Name(), user).Inc()
 		}
 		
 		resp := AllowResponse{
